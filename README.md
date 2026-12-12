@@ -64,22 +64,9 @@ All settings are environment variables; see [.env.example](.env.example).
 
 Adding a language is just adding `kobold_json_<lang>.grm` (embedded under `internal/adapters/polygen/grammars/`, or in `KAAS_GRAMMAR_DIR`).
 
-## Private module setup
+## Working on polygen-go at the same time
 
-`polygen-go` is a private repository, so Go cannot fetch it through the public module proxy or verify it against the public checksum database. Tell Go it is private, and let git authenticate to GitHub.
-
-```bash
-# once per machine: skip proxy.golang.org and sum.golang.org for these modules
-go env -w GOPRIVATE='github.com/Procionegobbo/*'
-
-# and make git authenticate, with one of:
-gh auth setup-git                                              # if you use the GitHub CLI
-git config --global url."git@github.com:".insteadOf "https://github.com/"   # if you use SSH keys
-```
-
-After that `go build`, `go test` and `go mod tidy` work as usual. In CI set `GOPRIVATE` as an environment variable and give git a token, for example with `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.https://x-access-token:$TOKEN@github.com/.insteadOf GIT_CONFIG_VALUE_0=https://github.com/`.
-
-To work on both repositories at once, without pushing polygen-go first, use a workspace next to the two checkouts (`go.work` is git-ignored):
+The engine comes from the public module [github.com/Procionegobbo/polygen-go](https://github.com/Procionegobbo/polygen-go), so `go build` fetches it like any other dependency. To try local changes to polygen-go without tagging a release, use a workspace next to the two checkouts (`go.work` is git-ignored):
 
 ```bash
 cd ..   # the folder containing polygen-go/ and kobold-as-a-service-go/
@@ -99,11 +86,11 @@ Logs are JSON on stdout. `SIGTERM`/Ctrl-C shut the server down gracefully.
 ### Docker
 
 ```bash
-GH_TOKEN=$(gh auth token) docker build --secret id=gh_token,env=GH_TOKEN -t kaas .
+docker build -t kaas .
 docker run --rm -p 8080:8080 -e THROTTLE_BYPASSERS=s3cret kaas
 ```
 
-The token is a BuildKit secret: it is used to download modules and never stored in the image. The final image is distroless, runs as non-root and holds only the static binary (grammars are embedded).
+The final image is distroless, runs as non-root and holds only the static binary (grammars are embedded).
 
 ## Test
 

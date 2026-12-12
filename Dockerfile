@@ -2,22 +2,12 @@
 
 # ---- build ----
 FROM golang:1.24-alpine AS build
-RUN apk add --no-cache git
 WORKDIR /src
 
-# polygen-go is a private module: Go must skip the public proxy and checksum
-# database for it, and git needs a token to clone it. The token is passed as
-# a BuildKit secret, so it never ends up in an image layer:
-#   docker build --secret id=gh_token,env=GH_TOKEN -t kaas .
-ENV GOPRIVATE=github.com/Procionegobbo/*
+# Download modules first, in their own layer: it is rebuilt only when
+# go.mod or go.sum change, not at every code change.
 COPY go.mod go.sum ./
-# GIT_CONFIG_* variables configure git for this command only, so the
-# token is not written to any file either.
-RUN --mount=type=secret,id=gh_token \
-    GIT_CONFIG_COUNT=1 \
-    GIT_CONFIG_KEY_0="url.https://x-access-token:$(cat /run/secrets/gh_token)@github.com/.insteadOf" \
-    GIT_CONFIG_VALUE_0="https://github.com/" \
-    go mod download
+RUN go mod download
 
 COPY . .
 # CGO off gives a static binary that runs on an empty image.

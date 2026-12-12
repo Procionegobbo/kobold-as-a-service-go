@@ -1,2 +1,4 @@
+github.com/Procionegobbo/polygen-go v0.1.0 h1:EWmta4uUBFkCoOi/heJplsXJfdUuQ37+qBl8eMwXwQY=
+github.com/Procionegobbo/polygen-go v0.1.0/go.mod h1:07Kkx6BugB7Zz8RjxhiMnzQH86/VVyU8FfNublb+gps=
 golang.org/x/time v0.12.0 h1:ScB/8o8olJvc+CQPWrK3fPZNfh7qgwCrY0zJmoEQLSE=
 golang.org/x/time v0.12.0/go.mod h1:CDIdPxbZBQxdj6cxyCIdrNogrJKMJ7pr37NYpMcMDSg=

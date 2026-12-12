@@ -29,7 +29,7 @@ func TestHomepage(t *testing.T) {
 	body := rec.Body.String()
 	for _, want := range []string{
 		"Kobold As A Service",
-		"http://example.com/generate-kobold", // httptest requests have Host example.com
+		"http://example.com/api/generate-kobold", // httptest requests have Host example.com
 		"language=en · English",
 		"language=it · Italian",
 		"&#34;KoboldName&#34;", // the sample JSON, HTML-escaped by html/template
@@ -45,7 +45,7 @@ func TestHomepage(t *testing.T) {
 func TestHomepagePublicURL(t *testing.T) {
 	h := realRouter(t, Options{PublicURL: "https://kaas.example.org/", RatePerSecond: 2})
 	body := get(h, "/").Body.String()
-	if !strings.Contains(body, "https://kaas.example.org/generate-kobold") {
+	if !strings.Contains(body, "https://kaas.example.org/api/generate-kobold") {
 		t.Error("public URL not used in the examples")
 	}
 	if !strings.Contains(body, "2 requests per second") {

@@ -31,7 +31,7 @@ type Options struct {
 }
 
 // NewRouter returns the http.Handler of the service: the API route
-// POST /generate-kobold behind the throttle, plus the homepage and its
+// POST /api/generate-kobold behind the throttle, plus the homepage and its
 // static assets.
 func NewRouter(o Options) http.Handler {
 	if o.Logger == nil {
@@ -47,7 +47,7 @@ func NewRouter(o Options) http.Handler {
 	mux := http.NewServeMux()
 	// Go 1.22+ patterns: method and path in one string. Other methods on
 	// this path get 405 Method Not Allowed for free.
-	mux.Handle("POST /generate-kobold", t.wrap(http.HandlerFunc(h.generateKobold)))
+	mux.Handle("POST /api/generate-kobold", t.wrap(http.HandlerFunc(h.generateKobold)))
 
 	if o.RatePerSecond <= 0 {
 		o.RatePerSecond = 1

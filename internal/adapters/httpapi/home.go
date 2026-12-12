@@ -118,7 +118,7 @@ func (h *home) endpoint(r *http.Request) string {
 		}
 		base = scheme + "://" + r.Host
 	}
-	return strings.TrimRight(base, "/") + "/generate-kobold"
+	return strings.TrimRight(base, "/") + "/api/generate-kobold"
 }
 
 func rateText(perSecond float64) string {

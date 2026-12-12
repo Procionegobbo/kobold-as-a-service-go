@@ -12,10 +12,10 @@ This is a Go rewrite of [kobold-as-a-service](https://github.com/Procionegobbo/k
 
 ## API
 
-`POST /generate-kobold`, with an optional JSON body.
+`POST /api/generate-kobold`, with an optional JSON body.
 
 ```bash
-curl -X POST https://kaas.procionegobbo.it/generate-kobold \
+curl -X POST https://kaas.procionegobbo.it/api/generate-kobold \
   -H "Content-Type: application/json" \
   -d '{"language": "en"}'
 ```
@@ -50,7 +50,7 @@ Each client IP may make 1 request per second (configurable). Excess requests get
 Trusted callers can skip the limiter with a pre-shared secret in the `X-Bypass-Key` header:
 
 ```bash
-curl -X POST https://kaas.procionegobbo.it/generate-kobold -H "X-Bypass-Key: your-secret-key"
+curl -X POST https://kaas.procionegobbo.it/api/generate-kobold -H "X-Bypass-Key: your-secret-key"
 ```
 
 Keys are set with the `THROTTLE_BYPASSERS` environment variable (comma separated). They are compared in constant time.

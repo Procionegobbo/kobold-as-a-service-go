@@ -53,7 +53,7 @@ func realRouter(t *testing.T, o Options) http.Handler {
 }
 
 func post(h http.Handler, body string, headers ...string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(http.MethodPost, "/generate-kobold", strings.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/api/generate-kobold", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	for i := 0; i+1 < len(headers); i += 2 {
 		req.Header.Set(headers[i], headers[i+1])
@@ -123,7 +123,7 @@ func TestBadRequest(t *testing.T) {
 func TestMethodNotAllowed(t *testing.T) {
 	h := realRouter(t, Options{})
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/generate-kobold", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/generate-kobold", nil))
 	if rec.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("status %d, want 405", rec.Code)
 	}
@@ -202,5 +202,16 @@ func TestClientIP(t *testing.T) {
 	}
 	if got := clientIP(req, true); got != "1.2.3.4" {
 		t.Fatalf("trusted: %q", got)
+	}
+}
+
+// The route lives under /api, like the Laravel service it replaces.
+func TestRoutePath(t *testing.T) {
+	h := realRouter(t, Options{})
+	req := httptest.NewRequest(http.MethodPost, "/generate-kobold", nil)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("/generate-kobold: status %d, want 404", rec.Code)
 	}
 }

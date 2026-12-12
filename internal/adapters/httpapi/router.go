@@ -21,11 +21,18 @@ type Options struct {
 	// only safe when the service is reachable solely through a reverse
 	// proxy that sets that header.
 	TrustProxy bool
-	Logger     *slog.Logger
+	// RatePerSecond is only shown on the homepage; the limiting itself is
+	// done by Limiter.
+	RatePerSecond float64
+	// PublicURL is the base URL used in the homepage examples, such as
+	// https://kaas.example.com. Empty means "the host of the request".
+	PublicURL string
+	Logger    *slog.Logger
 }
 
-// NewRouter returns the http.Handler of the API: one route,
-// POST /generate-kobold, behind the throttle.
+// NewRouter returns the http.Handler of the service: the API route
+// POST /generate-kobold behind the throttle, plus the homepage and its
+// static assets.
 func NewRouter(o Options) http.Handler {
 	if o.Logger == nil {
 		o.Logger = slog.Default()
@@ -41,5 +48,22 @@ func NewRouter(o Options) http.Handler {
 	// Go 1.22+ patterns: method and path in one string. Other methods on
 	// this path get 405 Method Not Allowed for free.
 	mux.Handle("POST /generate-kobold", t.wrap(http.HandlerFunc(h.generateKobold)))
+
+	if o.RatePerSecond <= 0 {
+		o.RatePerSecond = 1
+	}
+	hp := &home{
+		svc:        o.Service,
+		log:        o.Logger,
+		publicURL:  o.PublicURL,
+		trustProxy: o.TrustProxy,
+		rateText:   rateText(o.RatePerSecond),
+		samples:    newSampleCache(o.Service, sampleTTL),
+	}
+	// "{$}" anchors the pattern: only "/" itself, not every path (a bare
+	// "/" pattern in ServeMux matches everything not matched elsewhere).
+	// The homepage is not throttled: its samples are cached instead.
+	mux.HandleFunc("GET /{$}", hp.serve)
+	mux.Handle("GET /static/", staticHandler())
 	return mux
 }

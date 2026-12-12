@@ -19,6 +19,8 @@ type fakeGenerator struct {
 
 func (f *fakeGenerator) Supports(l domain.Language) bool { return f.langs[l] }
 
+func (f *fakeGenerator) Languages() []domain.Language { return []domain.Language{"en", "it"} }
+
 func (f *fakeGenerator) Generate(_ context.Context, l domain.Language) (domain.Kobold, error) {
 	f.called = l
 	if f.err != nil {

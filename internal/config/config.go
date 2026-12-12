@@ -18,6 +18,7 @@ type Config struct {
 	Bypassers  []string // THROTTLE_BYPASSERS, comma separated secrets
 	TrustProxy bool     // KAAS_TRUST_PROXY, default false
 	GrammarDir string   // KAAS_GRAMMAR_DIR, empty = embedded grammars
+	PublicURL  string   // KAAS_PUBLIC_URL, base URL shown on the homepage
 }
 
 // FromEnv builds a Config from the process environment.
@@ -32,6 +33,7 @@ func Load(getenv func(string) string) (Config, error) {
 		RateLimit:  1,
 		RateBurst:  1,
 		GrammarDir: getenv("KAAS_GRAMMAR_DIR"),
+		PublicURL:  getenv("KAAS_PUBLIC_URL"),
 		Bypassers:  splitList(getenv("THROTTLE_BYPASSERS")),
 	}
 	if v := getenv("KAAS_ADDR"); v != "" {

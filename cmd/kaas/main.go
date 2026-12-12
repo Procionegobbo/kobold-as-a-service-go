@@ -56,11 +56,13 @@ func run(log *slog.Logger) error {
 
 	// Incoming adapter.
 	router := httpapi.NewRouter(httpapi.Options{
-		Service:    svc,
-		Limiter:    limiter,
-		BypassKeys: cfg.Bypassers,
-		TrustProxy: cfg.TrustProxy,
-		Logger:     log,
+		Service:       svc,
+		Limiter:       limiter,
+		BypassKeys:    cfg.Bypassers,
+		TrustProxy:    cfg.TrustProxy,
+		RatePerSecond: cfg.RateLimit,
+		PublicURL:     cfg.PublicURL,
+		Logger:        log,
 	})
 
 	srv := &http.Server{

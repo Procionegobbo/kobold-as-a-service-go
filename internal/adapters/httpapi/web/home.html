@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kobold As A Service</title>
+    <meta name="description" content="A procedural generation HTTP API that conjures whimsical kobold RPG character sheets on demand.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="nav">
+        <nav class="container nav-inner">
+            <a href="/" class="brand"><span aria-hidden="true">🐉</span> Kobold As A Service</a>
+            <a href="#api" class="btn btn-outline btn-sm">Try the API</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Kobold As A Service</h1>
+            <p class="lead">
+                A procedural generation HTTP API that conjures whimsical Kobold RPG character sheets on demand.
+                Every name, origin and backstory is woven from Polygen grammars: fetch a fresh kobold with a single request.
+            </p>
+            <div class="actions">
+                <a href="#api" class="btn btn-solid">Try the API</a>
+                <a href="#links" class="btn btn-outline">Explore the ecosystem</a>
+            </div>
+        </section>
+
+        <section id="api" class="section">
+            <h2>Call the API</h2>
+            <p class="muted">
+                Send a <code>POST</code> request to <code>/generate-kobold</code> and get a complete character sheet back.
+                The optional <code>language</code> field picks the language ({{range $i, $l := .Languages}}{{if $i}}, {{end}}<code>{{$l}}</code>{{end}}; default <code>it</code>).
+            </p>
+            <p class="muted small">
+                Rate limit: <strong>{{.RateLimit}}</strong> per IP. Excess requests receive a <code>429 Too Many Requests</code> response with a <code>Retry-After</code> header.
+            </p>
+            <p class="muted small">
+                Need to exceed the rate limit? Add an <code>X-Bypass-Key</code> header with a pre-shared secret configured on the server to skip throttling entirely.
+                Contact the operator to request a key.
+            </p>
+
+            <div class="tabs" data-code-tabs>
+                <div class="tab-list" role="tablist">
+                    <button type="button" role="tab" data-tab-button="curl">cURL</button>
+                    <button type="button" role="tab" data-tab-button="go">Go</button>
+                    <button type="button" role="tab" data-tab-button="php">PHP</button>
+                    <button type="button" role="tab" data-tab-button="javascript">JavaScript</button>
+                    <button type="button" role="tab" data-tab-button="python">Python</button>
+                </div>
+                <div class="code">
+<div data-tab-panel="curl"><pre><code>curl -X POST {{.Endpoint}} \
+  -H "Content-Type: application/json" \
+  -d '{"language": "en"}'</code></pre></div>
+<div data-tab-panel="go" hidden><pre><code>package main
+
+import (
+    "encoding/json"
+    "fmt"
+    "net/http"
+    "strings"
+)
+
+func main() {
+    resp, err := http.Post("{{.Endpoint}}",
+        "application/json", strings.NewReader(`{"language":"en"}`))
+    if err != nil {
+        panic(err)
+    }
+    defer resp.Body.Close()
+
+    var kobold map[string]string
+    if err := json.NewDecoder(resp.Body).Decode(&amp;kobold); err != nil {
+        panic(err)
+    }
+    fmt.Println(kobold["KoboldName"], "-", kobold["KoboldJob"])
+}</code></pre></div>
+<div data-tab-panel="php" hidden><pre><code>use GuzzleHttp\Client;
+
+$client = new Client();
+
+$response = $client->post('{{.Endpoint}}', [
+    'json' => ['language' => 'en'],
+]);
+
+$kobold = json_decode((string) $response->getBody(), true);</code></pre></div>
+<div data-tab-panel="javascript" hidden><pre><code>const response = await fetch('{{.Endpoint}}', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ language: 'en' }),
+});
+
+const kobold = await response.json();</code></pre></div>
+<div data-tab-panel="python" hidden><pre><code>import requests
+
+response = requests.post(
+    "{{.Endpoint}}",
+    json={"language": "en"},
+)
+
+kobold = response.json()</code></pre></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Sample Output</h2>
+            <p class="muted">
+                Every field is generated live by the Polygen grammar engine and changes every few seconds.
+            </p>
+            <div class="samples">
+                {{range .Samples}}
+                <div class="window">
+                    <div class="window-bar">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="window-title">language={{.Lang}} · {{.Label}}</span>
+                    </div>
+                    <pre class="wrap"><code>{{.JSON}}</code></pre>
+                </div>
+                {{end}}
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="panel">
+                <h2>Standing on the shoulders of Kobolds</h2>
+                <p class="muted">
+                    KAAS is powered by
+                    <a href="https://github.com/Procionegobbo/polygen-go" target="_blank" rel="noopener noreferrer">polygen-go</a>,
+                    a Go port of the original
+                    <a href="https://github.com/alvisespano/Polygen" target="_blank" rel="noopener noreferrer">Polygen</a>
+                    by Alvise Spanò.
+                    The project was inspired by the tabletop adventures and podcasts of
+                    <a href="https://www.fumblegdr.it" target="_blank" rel="noopener noreferrer">FumbleGDR</a>:
+                    they don't ship a character generator, but their stories sparked the idea for this one.
+                </p>
+            </div>
+        </section>
+
+        <section id="links" class="section">
+            <h2>Ecosystem</h2>
+            <p class="muted">Explore the tools and community behind KAAS.</p>
+            <div class="links">
+                {{range .Links}}
+                <a class="link-card" href="{{.URL}}" target="_blank" rel="noopener noreferrer">
+                    <span class="link-main">
+                        <img src="{{.Image}}" alt="" loading="lazy">
+                        <span>
+                            <span class="link-label">{{.Label}}</span>
+                            <span class="link-desc">{{.Description}}</span>
+                        </span>
+                    </span>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+                {{end}}
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        Made with ❤️ by
+        <a href="https://procionegobbo.it" target="_blank" rel="noopener noreferrer">Federico "Procionegobbo" Maiorini</a>
+    </footer>
+
+    <script src="/static/tabs.js"></script>
+</body>
+</html>

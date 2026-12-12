@@ -81,6 +81,18 @@ Stesso design dell'originale: header `X-Bypass-Key` confrontato con le chiavi in
 
 Una richiesta con chiave valida non tocca proprio il limiter, quindi non consuma i token del suo IP.
 
+## Homepage
+
+La homepage è solo un'altra faccia dell'adapter HTTP: un handler che chiede al core (porta `KoboldService`) un kobold per lingua e lo mette in un template. Il core non sa che esiste una pagina HTML, esattamente come non sa che esiste il JSON.
+
+- **`html/template`** è il Blade di Go, con una differenza importante: l'escaping è *contestuale*. Sa se sta scrivendo dentro un attributo, un URL, uno `<script>` o del testo, e applica l'escaping giusto per ciascuno. Il JSON di esempio finisce nella pagina già sicuro, senza `{!! !!}` né `e()`.
+- Il template è parsato **una volta**, all'avvio, con `template.Must`: un errore di sintassi fa fallire subito il programma e tutti i test, invece di dare 500 alla prima visita. Il rendering avviene in un buffer e solo dopo si scrive la risposta, così un errore a metà diventa un 500 pulito e non mezza pagina con status 200.
+- Niente Tailwind né Vite: un CSS scritto a mano con la stessa palette, incluso con `go:embed` insieme al template e al JS delle tab. Il deploy resta un solo binario. Il dark mode usa `prefers-color-scheme`.
+- I campioni sono in una piccola **cache di 15 secondi** (come il `Cache::remember` dell'originale), protetta da un mutex. Il lock viene tenuto anche durante la generazione: dura microsecondi, e così quando la cache scade una sola richiesta rigenera mentre le altre aspettano, invece di generare tutte insieme (il cosiddetto *cache stampede*).
+- La homepage **non è throttlata**: grazie alla cache, mille visite costano al massimo due generazioni ogni 15 secondi.
+- Il pattern `GET /{$}` serve solo `/`. Un pattern `/` nudo nel `ServeMux` di Go prende *tutto* ciò che non corrisponde ad altro, quindi ogni URL sbagliato avrebbe mostrato la homepage invece di un 404.
+- Gli esempi di codice usano `KAAS_PUBLIC_URL` se è impostato, altrimenti l'host della richiesta: in locale mostrano `http://localhost:8080`, in produzione il dominio vero, senza toccare il template.
+
 ## Config
 
 Variabili d'ambiente lette una volta all'avvio in una struct `Config`. `config.Load` riceve la funzione di lookup (`os.Getenv` in produzione, una mappa nei test): è dependency injection anche questa, in piccolo, e evita di sporcare l'ambiente del processo nei test.

@@ -20,10 +20,14 @@ type KoboldService interface {
 	// for a malformed code; an unknown but well formed code falls back to
 	// domain.DefaultLanguage.
 	Generate(ctx context.Context, language string) (domain.Kobold, domain.Language, error)
+	// Languages lists the languages that have a grammar, sorted.
+	Languages() []domain.Language
 }
 
 // KoboldGenerator is a driven port: something able to invent kobolds.
 type KoboldGenerator interface {
+	// Languages lists the supported languages, sorted.
+	Languages() []domain.Language
 	// Supports reports whether kobolds can be generated in lang.
 	Supports(lang domain.Language) bool
 	// Generate returns a new kobold described in lang.

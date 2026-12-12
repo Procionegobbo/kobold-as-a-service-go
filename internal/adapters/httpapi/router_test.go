@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -19,6 +20,9 @@ var koboldKeys = []string{
 	"KoboldName", "KoboldSurname", "KoboldOrigin", "KoboldColor", "SpecialTrait",
 	"KoboldKinship", "KoboldDish", "KoboldStory", "KoboldJob",
 }
+
+// quiet discards the error logs that some tests trigger on purpose.
+var quiet = slog.New(slog.DiscardHandler)
 
 // allowAll and denyAll are tiny RateLimiter doubles.
 type allowAll struct{}
@@ -44,6 +48,7 @@ func realRouter(t *testing.T, o Options) http.Handler {
 	if o.Limiter == nil {
 		o.Limiter = allowAll{}
 	}
+	o.Logger = quiet
 	return NewRouter(o)
 }
 
@@ -127,6 +132,8 @@ func TestMethodNotAllowed(t *testing.T) {
 // failingService lets us check how domain errors become HTTP responses.
 type failingService struct{ err error }
 
+func (failingService) Languages() []domain.Language { return []domain.Language{"it"} }
+
 func (f failingService) Generate(context.Context, string) (domain.Kobold, domain.Language, error) {
 	return domain.Kobold{}, "", f.err
 }
@@ -141,7 +148,7 @@ func TestErrorMapping(t *testing.T) {
 		{errors.New("boom"), "Internal server error."},
 	}
 	for _, tt := range tests {
-		h := NewRouter(Options{Service: failingService{tt.err}, Limiter: allowAll{}})
+		h := NewRouter(Options{Service: failingService{tt.err}, Limiter: allowAll{}, Logger: quiet})
 		rec := post(h, `{"language":"it"}`)
 		var e errorBody
 		_ = json.Unmarshal(rec.Body.Bytes(), &e)

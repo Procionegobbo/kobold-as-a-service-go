@@ -76,10 +76,14 @@ func (h *handler) generateKobold(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Language", string(used))
-	writeJSON(w, http.StatusOK, koboldResponse{
+	writeJSON(w, http.StatusOK, toResponse(k))
+}
+
+func toResponse(k domain.Kobold) koboldResponse {
+	return koboldResponse{
 		Name: k.Name, Surname: k.Surname, Origin: k.Origin, Color: k.Color,
 		Trait: k.Trait, Kinship: k.Kinship, Dish: k.Dish, Story: k.Story, Job: k.Job,
-	})
+	}
 }
 
 type errorBody struct {

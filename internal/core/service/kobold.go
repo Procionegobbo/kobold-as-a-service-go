@@ -37,3 +37,6 @@ func (s *KoboldService) Generate(ctx context.Context, language string) (domain.K
 	}
 	return k, lang, nil
 }
+
+// Languages implements ports.KoboldService.
+func (s *KoboldService) Languages() []domain.Language { return s.gen.Languages() }

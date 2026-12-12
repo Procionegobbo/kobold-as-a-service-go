@@ -4,9 +4,13 @@ A small HTTP API that conjures whimsical kobold RPG character sheets on demand. 
 
 This is a Go rewrite of [kobold-as-a-service](https://github.com/Procionegobbo/kobold-as-a-service) (Laravel), with the same public contract, built with a hexagonal (ports and adapters) architecture. See [docs/DESIGN.md](docs/DESIGN.md) for the why behind the structure.
 
+## Homepage
+
+`GET /` serves a small homepage (adapted from the Laravel version): what the service does, code examples in several languages, a live sample kobold per language (refreshed every 15 seconds) and links. Template, CSS and JS are embedded in the binary; the homepage is not rate limited.
+
 ## API
 
-One route: `POST /generate-kobold`, with an optional JSON body.
+`POST /generate-kobold`, with an optional JSON body.
 
 ```bash
 curl -X POST http://localhost:8080/generate-kobold \
@@ -60,6 +64,7 @@ All settings are environment variables; see [.env.example](.env.example).
 | `KAAS_RATE_BURST` | `1` | burst size |
 | `THROTTLE_BYPASSERS` | empty | comma separated bypass keys; empty disables the bypass |
 | `KAAS_TRUST_PROXY` | `false` | take the client IP from the last `X-Forwarded-For` entry. Enable it only behind a reverse proxy, or anyone can pick their own IP |
+| `KAAS_PUBLIC_URL` | empty | base URL used in the homepage examples, e.g. `https://kaas.example.com`; empty means the host of the request |
 | `KAAS_GRAMMAR_DIR` | empty | load `kobold_json_<lang>.grm` from this directory instead of the embedded grammars |
 
 Adding a language is just adding `kobold_json_<lang>.grm` (embedded under `internal/adapters/polygen/grammars/`, or in `KAAS_GRAMMAR_DIR`).

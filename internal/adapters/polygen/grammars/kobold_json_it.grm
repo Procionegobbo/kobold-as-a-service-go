@@ -50,17 +50,17 @@ TipoTerra ::= (
 	la steppa|
 	la palude|
 	la Citta|
-	l isola|
+	l'^isola|
 	la penisola|
 	la periferia|
 	il complesso vulcanico|
 	il ghiacciaio|
 	la discarica|
 	il pozzo|
-	l abisso|
+	l'^abisso|
 	le caverne|
 	le grotte|
-	l orfanotrofio|
+	l'^orfanotrofio|
 	lo zoo) di;
 
 
@@ -114,7 +114,7 @@ KoboldoFumble ::= \(krubal|skrudo|stupido idiota|kribug|kerri|ukrabal|nonno kenn
 
 Parentela ::= PreParentame Parentame ;
 
-PreParentame ::= ++++([secondo|++_] cugino [acquisito] [di (primo|secondo|terzo|quarto) grado] da parte di (madre|padre))|[pro^]zio|figlio|un vicino di (casa|covata|nido)|nipote;
+PreParentame ::= ++++([secondo|++_] cugino [acquisito] [di (primo|secondo|terzo|quarto) grado] da parte di (madre|padre))|[pro^]zio|figlio|vicino di (casa|covata|nido)|nipote;
 Parentame ::= (
             del padre|della madre|dello zio|della [pro^]zia|(dello zio|del prozio)
             |(della cugina|del cugino) di (primo|secondo|terzo|quarto) grado
@@ -180,7 +180,7 @@ Altro: (Nomekoboldo (
 EventoCovataCaduta ::= cadde (dal cielo|dal nido|da una cascata );
 EventoCovataAbbandono ::= venne (deposto|perso|abbandonato|rubato|trovato) (dal suo clan|++++_);
 
-Mestiere ::= (cuoco|barbaro|bardo|chierico[di Divino]|druido|guerriero|ladro|mago|paladino[di Divino]|ranger|arcanero|capitano|collezionista|danzatore dei cieli|meccanico|scalatore|signore delle piogge)|
+Mestiere ::= (cuoco|barbaro|bardo|chierico[di Divino]|druido|guerriero|ladro|mago|paladino[di Divino]|ranger|arcanero|capitano|collezionista|danzatore dei cieli|meccanico|arrampicatore|signore delle piogge)|
 (contadino|maniscalco|fabbro|falegname|cestaio|sarto|vasaio|panettiere|calzolaio|cameriere|locandiere|accattone|campanaro);
 MestiereAttuale := Mestiere;
 
@@ -248,18 +248,18 @@ StoriaClanMedioA
 (decise di|fu costretto a|fu convinto a|disse a
 	(tutti|^i suoi ([pochi] amici|parenti|conoscenti)|una persona a caso|^l \respiro) di voler
 )
-+(fuggire|scappare|(seguire (la carriera|le orme|l'odore|l'esempio) Parentame di suo PreParentame))
-(e|per) (diventare|essere) un [vero|grande|apprendista|falso] MestiereAttuale
+(fuggire|scappare|(seguire (la carriera|le orme|l'odore|l'esempio) Parentame di suo PreParentame))
+(e diventare|ed essere|per (diventare|essere)) un [vero|grande|apprendista|falso] MestiereAttuale
 [anche se [segretamente] avrebbe (preferito|voluto) ((essere|diventare|fingersi|spacciarsi per|mangiarsi|cucinare) un) Mestiere [qualsiasi|a caso]]^"."
 ;
 
 
 AntagonistiClanRegno ::=
-(del^la TipoTerra|
-  del TipoTerra|
-  del^l'^TipoTerra|
-  del^lo TipoTerra|
-  del^le TipoTerra)
+(della (terra|spiaggia|valle|steppa|palude|Citta|penisola|periferia|discarica)|
+  del (complesso vulcanico|ghiacciaio|pozzo)|
+  dell'^(isola|abisso|orfanotrofio)|
+  delle (caverne|grotte)|
+  dello zoo) di
 \(ParteRegno [^ParteRegno] [^ParteRegno] [^ParteRegno] [^VOC]);
 
 AntagonistiClanBase ::= ii: SPECIALp.ii | gli: SPECIALp.gli ;
@@ -276,7 +276,7 @@ StoriaClanInizioA ::= \(
            	(
            		dopo [alcuni|troppi|pochi] anni [infausti|buii|oscuri|felici|pieni di gatti]
            	))
-           	[tutto il|una parte del|metà del|uno a caso del|il capo|lo sciamano]
+           	(++++il|tutto il|una parte del|metà del|uno a caso del|il capo del|lo sciamano del)
            	suo clan venne UmiliazioneClan (da^AntagonistiClan|da un (clan|esercito|gruppo|^a tribù|^a banda|^a coppia|^a ciurma) di AntagonistiClanBase)^"."
            );
 
@@ -298,7 +298,7 @@ StoriaClanMedioA ::= (
 \una
 (++guerra|scaramuccia|gara di (corsa|rutti|scuregge|nuoto|caccole))
 scoppiò tra il clan di Nomekoboldo e AntagonistiClan^"."
-\(le ostilità continuarono fino a quando il giovane Nomekoboldo^"," fu (aiutato|ostacolato|turbato|spinto [con l'inganno]|lanciato con una catapulta|drogato|corrotto con PiattoKoboldo)
+\(le ostilità continuarono fino a quando il giovane Nomekoboldo fu (aiutato|ostacolato|turbato|spinto [con l'inganno]|lanciato con una catapulta|drogato|corrotto con PiattoKoboldo)
 da suo PreParentame (e|++++ma) riuscì a
 (sconfiggere|uccidere|corrompere|mangiare|sedurre|far impazzire|bruciare|bruciacchiare)
 l'ultimo de^AntagonistiClan^".")

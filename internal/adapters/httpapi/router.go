@@ -1,0 +1,45 @@
+// Package httpapi is the driving adapter that exposes the service over
+// HTTP. It translates requests into calls to ports.KoboldService and domain
+// errors into status codes; it holds no business logic.
+package httpapi
+
+import (
+	"log/slog"
+	"net/http"
+
+	"github.com/Procionegobbo/kobold-as-a-service-go/internal/core/ports"
+)
+
+// Options configures the HTTP adapter.
+type Options struct {
+	Service ports.KoboldService
+	Limiter ports.RateLimiter
+	// BypassKeys are the secrets that, sent in the X-Bypass-Key header,
+	// skip the rate limiter. Empty disables the bypass.
+	BypassKeys []string
+	// TrustProxy makes the client IP come from X-Forwarded-For, which is
+	// only safe when the service is reachable solely through a reverse
+	// proxy that sets that header.
+	TrustProxy bool
+	Logger     *slog.Logger
+}
+
+// NewRouter returns the http.Handler of the API: one route,
+// POST /generate-kobold, behind the throttle.
+func NewRouter(o Options) http.Handler {
+	if o.Logger == nil {
+		o.Logger = slog.Default()
+	}
+	h := &handler{svc: o.Service, log: o.Logger}
+	t := &throttle{
+		limiter:    o.Limiter,
+		bypass:     newBypassKeys(o.BypassKeys),
+		trustProxy: o.TrustProxy,
+	}
+
+	mux := http.NewServeMux()
+	// Go 1.22+ patterns: method and path in one string. Other methods on
+	// this path get 405 Method Not Allowed for free.
+	mux.Handle("POST /generate-kobold", t.wrap(http.HandlerFunc(h.generateKobold)))
+	return mux
+}

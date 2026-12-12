@@ -10,6 +10,10 @@ import (
 	"strings"
 )
 
+// DefaultPublicURL is where the service is deployed. The homepage code
+// examples point here, so they are right for anyone reading the live page.
+const DefaultPublicURL = "https://kaas.procionegobbo.it"
+
 // Config holds every setting of the service.
 type Config struct {
 	Addr       string   // KAAS_ADDR, default ":8080"
@@ -18,7 +22,7 @@ type Config struct {
 	Bypassers  []string // THROTTLE_BYPASSERS, comma separated secrets
 	TrustProxy bool     // KAAS_TRUST_PROXY, default false
 	GrammarDir string   // KAAS_GRAMMAR_DIR, empty = embedded grammars
-	PublicURL  string   // KAAS_PUBLIC_URL, base URL shown on the homepage
+	PublicURL  string   // KAAS_PUBLIC_URL, base URL shown on the homepage; "" = host of the request
 }
 
 // FromEnv builds a Config from the process environment.
@@ -33,8 +37,16 @@ func Load(getenv func(string) string) (Config, error) {
 		RateLimit:  1,
 		RateBurst:  1,
 		GrammarDir: getenv("KAAS_GRAMMAR_DIR"),
-		PublicURL:  getenv("KAAS_PUBLIC_URL"),
+		PublicURL:  DefaultPublicURL,
 		Bypassers:  splitList(getenv("THROTTLE_BYPASSERS")),
+	}
+	switch v := getenv("KAAS_PUBLIC_URL"); v {
+	case "":
+		// keep the production URL
+	case "auto":
+		c.PublicURL = "" // use the host the browser used, handy locally
+	default:
+		c.PublicURL = v
 	}
 	if v := getenv("KAAS_ADDR"); v != "" {
 		c.Addr = v

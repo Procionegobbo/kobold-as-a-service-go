@@ -91,7 +91,7 @@ La homepage è solo un'altra faccia dell'adapter HTTP: un handler che chiede al 
 - I campioni sono in una piccola **cache di 15 secondi** (come il `Cache::remember` dell'originale), protetta da un mutex. Il lock viene tenuto anche durante la generazione: dura microsecondi, e così quando la cache scade una sola richiesta rigenera mentre le altre aspettano, invece di generare tutte insieme (il cosiddetto *cache stampede*).
 - La homepage **non è throttlata**: grazie alla cache, mille visite costano al massimo due generazioni ogni 15 secondi.
 - Il pattern `GET /{$}` serve solo `/`. Un pattern `/` nudo nel `ServeMux` di Go prende *tutto* ciò che non corrisponde ad altro, quindi ogni URL sbagliato avrebbe mostrato la homepage invece di un 404.
-- Gli esempi di codice usano `KAAS_PUBLIC_URL` se è impostato, altrimenti l'host della richiesta: in locale mostrano `http://localhost:8080`, in produzione il dominio vero, senza toccare il template.
+- Gli esempi di codice puntano a `https://kaas.procionegobbo.it`, dove gira il servizio: chi legge la pagina live deve poter copiare il curl e funzionare. `KAAS_PUBLIC_URL` cambia l'URL (per uno staging), e con `auto` usa l'host della richiesta, comodo in locale per provare gli esempi contro `localhost`.
 
 ## Config
 

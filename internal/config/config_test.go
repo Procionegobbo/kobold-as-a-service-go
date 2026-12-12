@@ -14,7 +14,7 @@ func TestDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Addr != ":8080" || c.RateLimit != 1 || c.RateBurst != 1 || c.TrustProxy || c.Bypassers != nil {
+	if c.Addr != ":8080" || c.RateLimit != 1 || c.RateBurst != 1 || c.TrustProxy || c.Bypassers != nil || c.PublicURL != DefaultPublicURL {
 		t.Fatalf("unexpected defaults %+v", c)
 	}
 }
@@ -48,6 +48,19 @@ func TestInvalid(t *testing.T) {
 	} {
 		if _, err := Load(env(map[string]string{kv[0]: kv[1]})); err == nil {
 			t.Errorf("%s=%s: expected an error", kv[0], kv[1])
+		}
+	}
+}
+
+func TestPublicURL(t *testing.T) {
+	for in, want := range map[string]string{
+		"auto":                        "",
+		"http://localhost:8080":       "http://localhost:8080",
+		"https://staging.example.org": "https://staging.example.org",
+	} {
+		c, err := Load(env(map[string]string{"KAAS_PUBLIC_URL": in}))
+		if err != nil || c.PublicURL != want {
+			t.Errorf("KAAS_PUBLIC_URL=%q: got %q, %v; want %q", in, c.PublicURL, err, want)
 		}
 	}
 }

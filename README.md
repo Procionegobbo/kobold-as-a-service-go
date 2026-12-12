@@ -2,6 +2,8 @@
 
 A small HTTP API that conjures whimsical kobold RPG character sheets on demand. Names, origins and backstories come from [Polygen](https://github.com/alvisespano/Polygen) grammars, run by [polygen-go](https://github.com/Procionegobbo/polygen-go), a Go port of the engine.
 
+**Live at:** https://kaas.procionegobbo.it
+
 This is a Go rewrite of [kobold-as-a-service](https://github.com/Procionegobbo/kobold-as-a-service) (Laravel), with the same public contract, built with a hexagonal (ports and adapters) architecture. See [docs/DESIGN.md](docs/DESIGN.md) for the why behind the structure.
 
 ## Homepage
@@ -13,7 +15,7 @@ This is a Go rewrite of [kobold-as-a-service](https://github.com/Procionegobbo/k
 `POST /generate-kobold`, with an optional JSON body.
 
 ```bash
-curl -X POST http://localhost:8080/generate-kobold \
+curl -X POST https://kaas.procionegobbo.it/generate-kobold \
   -H "Content-Type: application/json" \
   -d '{"language": "en"}'
 ```
@@ -48,7 +50,7 @@ Each client IP may make 1 request per second (configurable). Excess requests get
 Trusted callers can skip the limiter with a pre-shared secret in the `X-Bypass-Key` header:
 
 ```bash
-curl -X POST http://localhost:8080/generate-kobold -H "X-Bypass-Key: your-secret-key"
+curl -X POST https://kaas.procionegobbo.it/generate-kobold -H "X-Bypass-Key: your-secret-key"
 ```
 
 Keys are set with the `THROTTLE_BYPASSERS` environment variable (comma separated). They are compared in constant time.
@@ -64,7 +66,7 @@ All settings are environment variables; see [.env.example](.env.example).
 | `KAAS_RATE_BURST` | `1` | burst size |
 | `THROTTLE_BYPASSERS` | empty | comma separated bypass keys; empty disables the bypass |
 | `KAAS_TRUST_PROXY` | `false` | take the client IP from the last `X-Forwarded-For` entry. Enable it only behind a reverse proxy, or anyone can pick their own IP |
-| `KAAS_PUBLIC_URL` | empty | base URL used in the homepage examples, e.g. `https://kaas.example.com`; empty means the host of the request |
+| `KAAS_PUBLIC_URL` | `https://kaas.procionegobbo.it` | base URL used in the homepage code examples; `auto` uses the host of the request (handy locally) |
 | `KAAS_GRAMMAR_DIR` | empty | load `kobold_json_<lang>.grm` from this directory instead of the embedded grammars |
 
 Adding a language is just adding `kobold_json_<lang>.grm` (embedded under `internal/adapters/polygen/grammars/`, or in `KAAS_GRAMMAR_DIR`).
@@ -81,7 +83,7 @@ go work init ./kobold-as-a-service-go ./polygen-go
 ## Run
 
 ```bash
-go run ./cmd/kaas
+go run ./cmd/kaas            # then open http://localhost:8080/
 # or
 THROTTLE_BYPASSERS=s3cret KAAS_RATE_LIMIT=2 go run ./cmd/kaas
 ```

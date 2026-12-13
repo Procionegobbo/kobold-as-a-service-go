@@ -23,3 +23,11 @@ jobs:
         run: go vet ./...
       - name: go test
         run: go test -race ./...
+
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: docker build
+        run: docker build -t kaas .
